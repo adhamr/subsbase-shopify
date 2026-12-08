@@ -1,0 +1,52 @@
+{
+  "_comment": "Subsbase Webhook Payload - subscription.activated event",
+  "_description": "This is the format for 'new subscription is activated' event from Subsbase",
+  
+  "event_type": "subscription.activated",
+  "timestamp": "2024-01-15T10:30:00Z",
+  "data": {
+    "populated_example": {
+      "event": "subscription.activated",
+      "addOns": [
+        {
+          "id": "addon_123",
+          "name": "Extra Storage",
+          "price": 500
+        }
+      ],
+      "customer": {
+        "id": "cust_9876543210",
+        "infoFields": {
+          "company": "Example Corp",
+          "department": "Engineering"
+        },
+        "customFields": {
+          "referral_code": "REF123",
+          "source": "website"
+        },
+        "emailAddress": "john.doe@example.com",
+        "firstName": "John",
+        "lastName": "Doe"
+      },
+      "plan": {
+        "planCode": "premium_monthly",
+        "name": "Premium Monthly Plan",
+        "billingCycle": {
+          "duration": "1",
+          "unit": "month"
+        },
+        "billingType": "recurring",
+        "pricingModel": "per_seat",
+        "pricing": "29.99",
+        "setupFee": "0.00",
+        "trialPeriod": {
+          "duration": "14",
+          "unit": "days",
+          "requiresCreditCard": "true"
+        },
+        "quantity": "1",
+        "status": "active"
+      }
+    }
+  }
+}

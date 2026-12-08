@@ -1,0 +1,203 @@
+{
+  "app_name": "subsbase-shopify-webhook",
+  "python_version": "3.9",
+  "platforms": {
+    "heroku": {
+      "enabled": true,
+      "app_name": "subsbase-shopify-webhook",
+      "region": "us",
+      "stack": "heroku-22",
+      "dyno_type": "web",
+      "addons": [
+        "heroku-postgresql:mini",
+        "papertrail:choklad"
+      ]
+    },
+    "railway": {
+      "enabled": true,
+      "project_name": "subsbase-webhook",
+      "environment": "production",
+      "service_name": "webhook-service"
+    },
+    "digitalocean": {
+      "enabled": true,
+      "app_name": "subsbase-webhook",
+      "region": "nyc1",
+      "size": "basic-xxs",
+      "instance_count": 1
+    },
+    "docker": {
+      "enabled": true,
+      "image_name": "subsbase-webhook",
+      "tag": "latest",
+      "registry": "docker.io",
+      "dockerfile": "Dockerfile",
+      "build_args": {},
+      "ports": ["5000:5000"]
+    },
+    "aws": {
+      "enabled": false,
+      "service": "elastic_beanstalk",
+      "application_name": "subsbase-webhook",
+      "environment_name": "production",
+      "region": "us-east-1",
+      "instance_type": "t3.micro"
+    },
+    "gcp": {
+      "enabled": false,
+      "service": "cloud_run",
+      "project_id": "your-project-id",
+      "region": "us-central1",
+      "service_name": "subsbase-webhook"
+    }
+  },
+  "environment": {
+    "FLASK_ENV": "production",
+    "PORT": "5000",
+    "PYTHONPATH": ".",
+    "WEB_CONCURRENCY": "2"
+  },
+  "build": {
+    "pre_build_commands": [
+      "pip install --upgrade pip",
+      "pip install -r requirements.txt"
+    ],
+    "post_build_commands": [
+      "python -c \"import webhook_service; print('Import test passed')\""
+    ],
+    "exclude_files": [
+      ".git",
+      "*.pyc",
+      "__pycache__",
+      "*.log",
+      ".env",
+      "backups",
+      "test_*",
+      "*.md"
+    ]
+  },
+  "health_check": {
+    "enabled": true,
+    "endpoint": "/health",
+    "timeout": 30,
+    "interval": 10,
+    "retries": 3,
+    "expected_status": 200
+  },
+  "scaling": {
+    "min_instances": 1,
+    "max_instances": 3,
+    "cpu_threshold": 70,
+    "memory_threshold": 80
+  },
+  "monitoring": {
+    "enabled": true,
+    "metrics": [
+      "response_time",
+      "error_rate",
+      "throughput",
+      "cpu_usage",
+      "memory_usage"
+    ],
+    "alerts": {
+      "error_rate_threshold": 5,
+      "response_time_threshold": 2000,
+      "downtime_threshold": 60
+    }
+  },
+  "security": {
+    "https_only": true,
+    "hsts_enabled": true,
+    "cors_enabled": true,
+    "rate_limiting": {
+      "enabled": true,
+      "requests_per_minute": 100
+    }
+  },
+  "backup": {
+    "enabled": true,
+    "frequency": "daily",
+    "retention_days": 30,
+    "include_logs": true
+  },
+  "post_deploy": {
+    "run_tests": true,
+    "health_check": true,
+    "backup": true,
+    "notifications": true,
+    "smoke_tests": [
+      {
+        "name": "Health Check",
+        "endpoint": "/health",
+        "method": "GET",
+        "expected_status": 200
+      },
+      {
+        "name": "Webhook Test",
+        "endpoint": "/webhook",
+        "method": "POST",
+        "headers": {
+          "Content-Type": "application/json",
+          "X-Subbase-Signature": "sha256=test"
+        },
+        "body": "{\"event\": \"test\"}",
+        "expected_status": [200, 400]
+      }
+    ]
+  },
+  "rollback": {
+    "enabled": true,
+    "strategy": "previous_version",
+    "automatic": false,
+    "health_check_failures": 3
+  },
+  "notifications": {
+    "deployment_success": {
+      "enabled": true,
+      "channels": ["slack", "email"]
+    },
+    "deployment_failure": {
+      "enabled": true,
+      "channels": ["slack", "email", "sms"]
+    },
+    "slack": {
+      "webhook_url": "",
+      "channel": "#deployments",
+      "username": "DeployBot"
+    },
+    "email": {
+      "smtp_server": "smtp.gmail.com",
+      "smtp_port": 587,
+      "from_email": "",
+      "to_emails": []
+    }
+  },
+  "database": {
+    "migrations": {
+      "enabled": true,
+      "auto_migrate": false,
+      "backup_before_migration": true
+    },
+    "connection_pooling": {
+      "enabled": true,
+      "max_connections": 10,
+      "timeout": 30
+    }
+  },
+  "logging": {
+    "level": "INFO",
+    "format": "json",
+    "retention_days": 30,
+    "external_logging": {
+      "enabled": false,
+      "service": "papertrail",
+      "endpoint": ""
+    }
+  },
+  "performance": {
+    "gzip_compression": true,
+    "static_file_caching": true,
+    "database_query_optimization": true,
+    "connection_pooling": true
+  }
+}

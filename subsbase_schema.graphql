@@ -1,0 +1,1324 @@
+# Subsbase GraphQL Schema V2
+# Generated from: https://docs.subsbase.com/api-and-webhooks/graphql-schema-v2
+# This schema includes both V2 types and backward-compatible V1 elements where applicable
+
+schema {
+  query: GQLQueries
+  mutation: GQLMutations
+}
+
+# ============================================================================
+# SCALAR TYPES
+# ============================================================================
+
+scalar DateTime
+scalar Decimal
+scalar Long
+scalar Guid
+scalar BigFloat
+scalar BigInt
+
+# ============================================================================
+# ENUMS
+# ============================================================================
+
+enum BillingTypeGQLType {
+  Recurring
+  OneTime
+}
+
+enum PricingModelGQLType {
+  Fixed
+  PerUnit
+  Variable
+}
+
+enum BillingModelGQLType {
+  Prepaid
+  Postpaid
+}
+
+enum ActiveStatusGQLType {
+  Active
+  Inactive
+}
+
+enum SubscriptionStatusGQLType {
+  Active
+  Cancelled
+  Paused
+  Ended
+}
+
+enum IntervalUnitGQLType {
+  Day
+  Week
+  Month
+  Year
+}
+
+enum ChangeModeGQLType {
+  Immediate
+  EndOfCycle
+}
+
+enum BillingCycleModelGQLType {
+  Standard
+  Anniversary
+}
+
+enum SpecificDayGQLType {
+  Monday
+  Tuesday
+  Wednesday
+  Thursday
+  Friday
+  Saturday
+  Sunday
+}
+
+# ============================================================================
+# CORE TYPES
+# ============================================================================
+
+type ActivityLogGQLType {
+  displayText: String
+  doneBy: ID
+  id: String!
+  timestamp: DateTime
+}
+
+type AddressGQLType {
+  city: String
+  countryCode: String
+  line1: String
+  line2: String
+  postalCode: String
+  province: String
+}
+
+type CurrencyGQLType {
+  code: String!
+  name: String
+  symbol: String
+}
+
+type CurrencyKeyValuePairGQLType {
+  key: String!
+  value: Decimal!
+}
+
+# ============================================================================
+# BILLING CYCLE TYPES
+# ============================================================================
+
+type BillingCycleStartInfoGQLType {
+  startDay: SpecificDayGQLType
+  startDayInMonth: Int
+  startMonth: Int
+}
+
+type TermLimitGQLType {
+  duration: Int!
+  unit: IntervalUnitGQLType!
+}
+
+type EarlyInvoiceCreationSettingsGQLType {
+  daysBeforeCycleEnd: Int!
+}
+
+type DueInvoiceDueSettingsGQLType {
+  daysAfterInvoiceCreation: Int!
+}
+
+type UsageQueryGQLType {
+  query: String!
+  parameters: String
+}
+
+type BillingCycleInfoGQLType {
+  changeMode: ChangeModeGQLType
+  cycleStart: BillingCycleStartInfoGQLType
+  dueInvoiceDueSettings: DueInvoiceDueSettingsGQLType
+  duration: Int!
+  earlyInvoiceCreationSettings: EarlyInvoiceCreationSettingsGQLType
+  model: BillingCycleModelGQLType
+  termLimit: TermLimitGQLType
+  unit: IntervalUnitGQLType
+  usageQuery: UsageQueryGQLType
+}
+
+type PausingDataGQLType {
+  startDate: DateTime!
+  endDate: DateTime
+  reason: String
+}
+
+type BillingCycleDataGQLType {
+  credit: Decimal
+  pausingData: [PausingDataGQLType]
+  termLimit: TermLimitGQLType
+}
+
+type BillingCycleGQLType {
+  data: BillingCycleDataGQLType
+  end: DateTime
+  id: ID
+  index: Int
+  invoiceId: String
+  nextBillingCycleId: ID
+  planSubscription: SubscriptionGQLType
+  planSubscriptionId: String
+  siteId: String!
+  start: DateTime
+}
+
+# ============================================================================
+# PRICING TYPES
+# ============================================================================
+
+type RulesGQLType {
+  values: [ValuePairGQLType]
+  min: Int
+  max: Int
+  step: Int
+}
+
+type ValuePairGQLType {
+  label: String!
+  value: Int!
+}
+
+type TaxGQLType {
+  name: String!
+  rate: Decimal!
+  inclusive: Boolean!
+}
+
+type ExtraFeeGQLType {
+  name: String!
+  amount: Decimal!
+}
+
+type FixedPricingGQLType {
+  price: Decimal!
+  required: Boolean
+  rules: RulesGQLType
+  taxInclusive: Boolean
+  taxes: [TaxGQLType]
+  extraFees: [ExtraFeeGQLType]
+  displayCurrencyConversion: String
+  dailyAggregated: Boolean
+  requiresPayment: Boolean
+}
+
+type PerUnitPricingGQLType {
+  pricePerUnit: Decimal!
+  unit: String!
+  freeQuantity: Int
+  rules: RulesGQLType
+  taxes: [TaxGQLType]
+  extraFees: [ExtraFeeGQLType]
+  displayCurrencyConversion: String
+  taxInclusive: Boolean
+  dailyAggregated: Boolean
+  requiresPayment: Boolean
+}
+
+type VariablePricingGQLType {
+  tiers: [PricingTierGQLType]!
+  unit: String!
+  freeQuantity: Int
+  rules: RulesGQLType
+  taxes: [TaxGQLType]
+  extraFees: [ExtraFeeGQLType]
+  displayCurrencyConversion: String
+  taxInclusive: Boolean
+  dailyAggregated: Boolean
+  requiresPayment: Boolean
+}
+
+type PricingTierGQLType {
+  from: Int!
+  to: Int
+  price: Decimal!
+}
+
+# ============================================================================
+# TAX PROFILE TYPES
+# ============================================================================
+
+type TaxProfileGQLType {
+  id: ID!
+  name: String!
+  taxes: [TaxGQLType]!
+}
+
+# ============================================================================
+# ADDON TYPES
+# ============================================================================
+
+type AddOnGQLType {
+  accountingCode: String
+  activeSubscribersCount: Int!
+  baseCurrency: CurrencyGQLType
+  billingCycle: BillingCycleInfoGQLType
+  billingModel: BillingModelGQLType
+  billingType: BillingTypeGQLType
+  canBeDeleted: Boolean!
+  planCode: String
+  currency: CurrencyGQLType
+  data: String
+  description: String
+  displaySettings: String
+  fixedPricing: FixedPricingGQLType
+  hasActiveSubscribers: Boolean!
+  id: ID
+  imageUrl: String
+  invoiceName: String
+  name: String!
+  perUnitPricing: PerUnitPricingGQLType
+  pricingModel: PricingModelGQLType
+  siteId: String!
+  status: ActiveStatusGQLType
+  taxProfile: TaxProfileGQLType
+  variablePricing: VariablePricingGQLType
+}
+
+type AddOnSubscriptionGQLType {
+  addOn: AddOnGQLType
+  endedOn: DateTime
+  id: String!
+  changedTo: String
+  quantity: Long
+  startedOn: DateTime
+  status: SubscriptionStatusGQLType
+}
+
+# ============================================================================
+# PLAN TYPES
+# ============================================================================
+
+type PlanGQLType {
+  accountingCode: String
+  activeSubscribersCount: Int!
+  baseCurrency: CurrencyGQLType
+  billingCycle: BillingCycleInfoGQLType
+  billingModel: BillingModelGQLType
+  billingType: BillingTypeGQLType
+  canBeDeleted: Boolean!
+  code: String!
+  currency: CurrencyGQLType
+  data: String
+  description: String
+  displaySettings: String
+  fixedPricing: FixedPricingGQLType
+  hasActiveSubscribers: Boolean!
+  id: ID
+  imageUrl: String
+  invoiceName: String
+  name: String!
+  perUnitPricing: PerUnitPricingGQLType
+  pricingModel: PricingModelGQLType
+  setupFee: Decimal
+  siteId: String!
+  status: ActiveStatusGQLType
+  taxProfile: TaxProfileGQLType
+  trialPeriod: TrialPeriodGQLType
+  variablePricing: VariablePricingGQLType
+}
+
+type TrialPeriodGQLType {
+  duration: Int!
+  unit: IntervalUnitGQLType!
+  requiresCreditCard: Boolean!
+}
+
+# ============================================================================
+# SUBSCRIPTION TYPES
+# ============================================================================
+
+type SubscriptionGQLType {
+  id: String!
+  planCode: String!
+  plan: PlanGQLType
+  customerId: String!
+  customer: CustomerGQLType
+  quantity: Long!
+  status: SubscriptionStatusGQLType!
+  startedOn: DateTime!
+  endedOn: DateTime
+  nextBillingDate: DateTime
+  addOnSubscriptions: [AddOnSubscriptionGQLType]
+  billingCycles: [BillingCycleGQLType]
+}
+
+# ============================================================================
+# CUSTOMER TYPES
+# ============================================================================
+
+type CustomerInfoFieldGQLType {
+  name: String!
+  value: String!
+}
+
+type CustomerGQLType {
+  id: String!
+  emailAddress: String!
+  firstName: String
+  lastName: String
+  infoFields: [CustomerInfoFieldGQLType]
+  customFields: String
+  address: AddressGQLType
+  paymentMethods: [PaymentMethodGQLType]
+  subscriptions: [SubscriptionGQLType]
+  balance: BalanceDetailsGQLType
+}
+
+# ============================================================================
+# PAYMENT TYPES
+# ============================================================================
+
+type PaymentMethodGQLType {
+  id: String!
+  type: String!
+  isDefault: Boolean!
+  details: String
+  expiryDate: DateTime
+}
+
+type BalanceDetailsGQLType {
+  unit: String
+  allowTotalBalanceToBeNegative: Boolean
+  balanceSummary: BalanceSummaryGQLType
+  movements: [BalanceMovementGQLType]
+  onHoldAmounts: [OnHoldAmountGQLType]
+}
+
+type BalanceSummaryGQLType {
+  availableAmount: Decimal
+  onHoldAmount: Decimal
+  totalAmount: Decimal
+  unit: String
+}
+
+type BalanceMovementGQLType {
+  utcTimestamp: DateTime
+  amount: Decimal
+  description: String
+}
+
+type OnHoldAmountGQLType {
+  amount: Decimal!
+  reason: String!
+  holdUntil: DateTime
+}
+
+# ============================================================================
+# INVOICE TYPES
+# ============================================================================
+
+type InvoiceGQLType {
+  id: String!
+  number: String!
+  customerId: String!
+  customer: CustomerGQLType
+  amount: Decimal!
+  currency: CurrencyGQLType!
+  status: InvoiceStatusGQLType!
+  createdDate: DateTime!
+  dueDate: DateTime
+  paidDate: DateTime
+  items: [InvoiceItemGQLType]!
+}
+
+enum InvoiceStatusGQLType {
+  Draft
+  Pending
+  Paid
+  Overdue
+  Cancelled
+}
+
+type InvoiceItemGQLType {
+  id: String!
+  description: String!
+  quantity: Decimal!
+  unitPrice: Decimal!
+  totalAmount: Decimal!
+  taxAmount: Decimal
+}
+
+# ============================================================================
+# REPORTING TYPES
+# ============================================================================
+
+type AgingReportGQLType {
+  currencies: [CurrencyKeyValuePairGQLType]
+  data: [CustomerOutstandingDataKeyValuePairGQLType]
+}
+
+type CustomerOutstandingDataKeyValuePairGQLType {
+  key: AgingReportCustomerInfoGQLType!
+  value: AgingReportOutstandingInfoGQLType!
+}
+
+type AgingReportCustomerInfoGQLType {
+  id: String
+  name: String
+}
+
+type AgingReportOutstandingInfoGQLType {
+  amount: Decimal
+  count: Int
+}
+
+# ============================================================================
+# RESULT TYPES
+# ============================================================================
+
+type AddPlanResultGQLType {
+  checkoutUrl: String
+  needCustomization: Boolean
+  needInfoFields: Boolean
+  needPaymentMethod: Boolean
+}
+
+type ResultGQLType {
+  success: Boolean!
+  message: String
+  errors: [String]
+}
+
+# ============================================================================
+# ATTACHMENT TYPES
+# ============================================================================
+
+type AttachmentGQLType {
+  canBeDeleted: Boolean
+  createdAtUtc: DateTime
+  externalFileName: String!
+  fileName: String!
+  fileSizeKb: Decimal
+}
+
+# ============================================================================
+# SUBSCRIPTION EVENT TYPES
+# ============================================================================
+
+type AvailableSubscriptionEventGQLType {
+  availablePlaceholders: [SubscriptionEventPlaceholderGQLType]
+  defaultActions: [SubscriptionEventActionGQLType]
+  id: String!
+  name: String!
+}
+
+type SubscriptionEventPlaceholderGQLType {
+  name: String!
+  description: String
+}
+
+type SubscriptionEventActionGQLType {
+  type: String!
+  configuration: String
+}
+
+# ============================================================================
+# BILLING CYCLE MUTATIONS
+# ============================================================================
+
+type BillingCycleMutations {
+  retryPostBilling: ResultGQLType
+  surchargeEntries: SurchargeEntriesMutations
+  surchargeEntry(surchargeEntryId: Guid!): SurchargeEntryMutations
+  usageEntries: UsageEntriesMutations
+  usageEntry(usageEntryId: Guid!): UsageEntryMutations
+}
+
+type SurchargeEntriesMutations {
+  create(entry: SurchargeEntryInputGQLType!): ResultGQLType
+}
+
+type SurchargeEntryMutations {
+  update(entry: SurchargeEntryInputGQLType!): ResultGQLType
+  delete: ResultGQLType
+}
+
+type UsageEntriesMutations {
+  create(entry: UsageEntryInputGQLType!): ResultGQLType
+}
+
+type UsageEntryMutations {
+  update(entry: UsageEntryInputGQLType!): ResultGQLType
+  delete: ResultGQLType
+}
+
+# ============================================================================
+# INPUT TYPES
+# ============================================================================
+
+input AddressGQLInputType {
+  city: String
+  countryCode: String
+  line1: String
+  line2: String
+  postalCode: String
+  province: String
+}
+
+input BillingCycleStartInfoGQLInputType {
+  startDay: SpecificDayGQLType
+  startDayInMonth: Int
+  startMonth: Int
+}
+
+input TermLimitGQLInputType {
+  duration: Int!
+  unit: IntervalUnitGQLType!
+}
+
+input EarlyInvoiceCreationSettingsGQLInputType {
+  daysBeforeCycleEnd: Int!
+}
+
+input DueInvoiceDueSettingsGQLInputType {
+  daysAfterInvoiceCreation: Int!
+}
+
+input UsageQueryGQLInputType {
+  query: String!
+  parameters: String
+}
+
+input BillingCycleInfoGQLInputType {
+  changeMode: ChangeModeGQLType
+  cycleStart: BillingCycleStartInfoGQLInputType
+  dueInvoiceDueSettings: DueInvoiceDueSettingsGQLInputType
+  duration: Int!
+  earlyInvoiceCreationSettings: EarlyInvoiceCreationSettingsGQLInputType
+  model: BillingCycleModelGQLType
+  termLimit: TermLimitGQLInputType
+  unit: IntervalUnitGQLType
+  usageQuery: UsageQueryGQLInputType
+}
+
+input RulesGQLInputType {
+  values: [ValuePairGQLInputType]
+  min: Int
+  max: Int
+  step: Int
+}
+
+input ValuePairGQLInputType {
+  label: String!
+  value: Int!
+}
+
+input FixedPricingGQLInputType {
+  price: Decimal!
+  required: Boolean
+  rules: RulesGQLInputType
+  taxInclusive: Boolean
+  taxes: [TaxGQLInputType]
+  extraFees: [ExtraFeeGQLInputType]
+  displayCurrencyConversion: String
+  dailyAggregated: Boolean
+  requiresPayment: Boolean
+}
+
+input PerUnitPricingGQLInputType {
+  pricePerUnit: Decimal!
+  unit: String!
+  freeQuantity: Int
+  rules: RulesGQLInputType
+  taxes: [TaxGQLInputType]
+  extraFees: [ExtraFeeGQLInputType]
+  displayCurrencyConversion: String
+  taxInclusive: Boolean
+  dailyAggregated: Boolean
+  requiresPayment: Boolean
+}
+
+input VariablePricingGQLInputType {
+  tiers: [PricingTierGQLInputType]!
+  unit: String!
+  freeQuantity: Int
+  rules: RulesGQLInputType
+  taxes: [TaxGQLInputType]
+  extraFees: [ExtraFeeGQLInputType]
+  displayCurrencyConversion: String
+  taxInclusive: Boolean
+  dailyAggregated: Boolean
+  requiresPayment: Boolean
+}
+
+input PricingTierGQLInputType {
+  from: Int!
+  to: Int
+  price: Decimal!
+}
+
+input TaxGQLInputType {
+  name: String!
+  rate: Decimal!
+  inclusive: Boolean!
+}
+
+input ExtraFeeGQLInputType {
+  name: String!
+  amount: Decimal!
+}
+
+input AddOnGQLInputType {
+  accountingCode: String
+  baseCurrencyCode: String
+  billingCycle: BillingCycleInfoGQLInputType
+  billingModel: BillingModelGQLType
+  billingType: BillingTypeGQLType
+  Code: String
+  data: String
+  description: String
+  displaySettings: String
+  fixedPricing: FixedPricingGQLInputType
+  id: ID
+  imageUrl: String
+  invoiceName: String
+  name: String!
+  perUnitPricing: PerUnitPricingGQLInputType
+  pricingModel: PricingModelGQLType
+  status: ActiveStatusGQLType
+  taxProfileId: ID
+  variablePricing: VariablePricingGQLInputType
+}
+
+input AddonSubscriptionGQLInputType {
+  id: String
+  originalAddOnId: ID
+  planSubscriptionId: String!
+  quantity: Long!
+}
+
+input CustomerGQLInputType {
+  emailAddress: String!
+  firstName: String
+  lastName: String
+  infoFields: [CustomerInfoFieldGQLInputType]
+  customFields: String
+  address: AddressGQLInputType
+}
+
+input CustomerInfoFieldGQLInputType {
+  name: String!
+  value: String!
+}
+
+input SurchargeEntryInputGQLType {
+  description: String!
+  amount: Decimal!
+  billingCycleId: String!
+}
+
+input UsageEntryInputGQLType {
+  description: String!
+  quantity: Decimal!
+  unitPrice: Decimal!
+  billingCycleId: String!
+}
+
+# ============================================================================
+# QUERY TYPE
+# ============================================================================
+
+type GQLQueries {
+  # Customer queries
+  customer(id: String!): CustomerGQLType
+  customers(siteId: String!): [CustomerGQLType]
+  
+  # Plan queries
+  plan(id: String!): PlanGQLType
+  plans(siteId: String!): [PlanGQLType]
+  
+  # AddOn queries
+  addOn(id: String!): AddOnGQLType
+  addOns(siteId: String!): [AddOnGQLType]
+  
+  # Subscription queries
+  subscription(id: String!): SubscriptionGQLType
+  subscriptions(customerId: String, siteId: String!): [SubscriptionGQLType]
+  
+  # Invoice queries
+  invoice(id: String!): InvoiceGQLType
+  invoices(customerId: String, siteId: String!): [InvoiceGQLType]
+  
+  # Billing cycle queries
+  billingCycle(id: String!): BillingCycleGQLType
+  billingCycles(subscriptionId: String!): [BillingCycleGQLType]
+  
+  # Reporting queries
+  agingReport(siteId: String!): AgingReportGQLType
+  
+  # Activity log
+  activityLog(entityId: String!, siteId: String!): [ActivityLogGQLType]
+  
+  # Available subscription events
+  availableSubscriptionEvents(siteId: String!): [AvailableSubscriptionEventGQLType]
+}
+
+# ============================================================================
+# MUTATION TYPE
+# ============================================================================
+
+type GQLMutations {
+  # Customer mutations
+  createCustomer(customer: CustomerGQLInputType!, siteId: String!): ResultGQLType
+  updateCustomer(id: String!, customer: CustomerGQLInputType!, siteId: String!): ResultGQLType
+  
+  # Plan mutations
+  createPlan(plan: PlanGQLInputType!, siteId: String!): ResultGQLType
+  updatePlan(id: String!, plan: PlanGQLInputType!, siteId: String!): ResultGQLType
+  deletePlan(id: String!, siteId: String!): ResultGQLType
+  
+  # AddOn mutations
+  createAddOn(addOn: AddOnGQLInputType!, siteId: String!): ResultGQLType
+  updateAddOn(id: String!, addOn: AddOnGQLInputType!, siteId: String!): ResultGQLType
+  deleteAddOn(id: String!, siteId: String!): ResultGQLType
+  
+  # Subscription mutations
+  assignPlan(
+    customerId: String!
+    planCode: String!
+    planQuantity: Long
+    addonsQuantity: [AddonSubscriptionGQLInputType]
+    siteId: String!
+  ): AddPlanResultGQLType
+  
+  cancelSubscription(
+    planSubscriptionId: String!
+    immediateCancellation: Boolean
+    siteId: String!
+  ): ResultGQLType
+  
+  pauseSubscription(
+    planSubscriptionId: String!
+    siteId: String!
+  ): ResultGQLType
+  
+  resumeSubscription(
+    planSubscriptionId: String!
+    siteId: String!
+  ): ResultGQLType
+  
+  # Billing cycle mutations
+  billingCycle(billingCycleId: String!): BillingCycleMutations
+  
+  # Invoice mutations
+  markInvoiceAsPaid(
+    invoiceId: String!
+    siteId: String!
+    paymentMethodId: String!
+  ): ResultGQLType
+  
+  requestPaymentInvoice(
+    invoiceId: String!
+    paymentMethodId: String
+    siteId: String!
+  ): ResultGQLType
+
+  # ============================================================================
+  # DEPRECATED V1 MUTATIONS (for backward compatibility)
+  # ============================================================================
+  
+  # Payment method mutations (V1)
+  addCustomerPaymentMethod(
+    customerId: String!
+    paymentMethod: PaymentMethodGQLInputType!
+    siteId: String!
+  ): ResultGQLType_PaymentMethod @deprecated(reason: "Use V2 payment method APIs instead")
+  
+  changeDefaultPaymentMethod(
+    customerId: String!
+    paymentMethodId: String!
+    siteId: String!
+  ): ResultGQLType @deprecated(reason: "Use V2 payment method APIs instead")
+  
+  removePaymentMethod(
+    customerId: String!
+    paymentMethodId: String!
+    siteId: String!
+  ): ResultGQLType @deprecated(reason: "Use V2 payment method APIs instead")
+  
+  # Invoice mutations (V1)
+  addDiscountToInvoice(
+    amount: Decimal!
+    invoiceId: String!
+    siteId: String!
+  ): ResultGQLType @deprecated(reason: "Use V2 invoice discount APIs instead")
+  
+  removeDiscountFromInvoice(
+    amount: Decimal!
+    invoiceId: String!
+    siteId: String!
+  ): ResultGQLType @deprecated(reason: "Use V2 invoice discount APIs instead")
+  
+  pushInvoice(
+    category: String!
+    invoiceId: String!
+    siteId: String!
+  ): ResultGQLType @deprecated(reason: "Use V2 invoice processing APIs instead")
+  
+  # Draft invoice mutations (V1)
+  createDraftFromInvoice(
+    draftFromInvoice: DraftFromInvoiceGQLInputType!
+    siteId: String!
+  ): ResultGQLType_DraftInvoice @deprecated(reason: "Use V2 draft invoice APIs instead")
+  
+  createDraftInvoice(
+    draftInvoice: DraftInvoiceGQLInputType!
+    siteId: String!
+  ): ResultGQLType_DraftInvoice @deprecated(reason: "Use V2 draft invoice APIs instead")
+  
+  createInvoiceFromDraft(
+    invoiceFromDraft: InvoiceFromDraftGQLInputType!
+    siteId: String!
+  ): ResultGQLType_Invoice @deprecated(reason: "Use V2 invoice creation APIs instead")
+  
+  deleteDraftInvoice(
+    draftInvoiceId: String!
+    siteId: String!
+  ): ResultGQLType @deprecated(reason: "Use V2 draft invoice APIs instead")
+  
+  # Subscription event mutations (V1)
+  addNewSubscriptionEvent(
+    event: SubscriptionEventGQLInputType!
+  ): ResultGQLType @deprecated(reason: "Use V2 subscription event APIs instead")
+  
+  deleteSubscriptionEvent(
+    siteId: String!
+    siteSubscriptionEventId: Guid!
+  ): ResultGQLType @deprecated(reason: "Use V2 subscription event APIs instead")
+  
+  # Campaign mutations (V1)
+  createCampaign(
+    promoCode: String!
+    campaign: CampaignGQLInputType!
+    quantity: Int!
+    siteId: String!
+  ): ResultGQLType_Campaign @deprecated(reason: "Use V2 campaign APIs instead")
+  
+  deleteCampaign(
+    campaignId: String!
+    siteId: String!
+  ): ResultGQLType @deprecated(reason: "Use V2 campaign APIs instead")
+  
+  removePromoCodes(
+    ids: [String]!
+    siteId: String!
+  ): ResultGQLType @deprecated(reason: "Use V2 promo code APIs instead")
+  
+  # Payment schedule mutations (V1)
+  createPaymentSchedule(
+    customerId: String!
+    paymentSchedule: PaymentScheduleGQLInputType!
+    siteId: String!
+  ): ResultGQLType_PaymentSchedule @deprecated(reason: "Use V2 payment schedule APIs instead")
+  
+  createPaymentScheduleFromTemplate(
+    paymentScheduleFromTemplate: PaymentScheduleFromTemplateGQLInputType!
+    siteId: String!
+  ): ResultGQLType_PaymentSchedule @deprecated(reason: "Use V2 payment schedule APIs instead")
+  
+  createPaymentScheduleTemplate(
+    paymentScheduleTemplate: PaymentScheduleTemplateGQLInputType!
+    siteId: String!
+  ): ResultGQLType_PaymentScheduleTemplate @deprecated(reason: "Use V2 payment schedule APIs instead")
+  
+  deletePaymentScheduleTemplate(
+    paymentScheduleTemplateId: String!
+    siteId: String!
+  ): ResultGQLType @deprecated(reason: "Use V2 payment schedule APIs instead")
+  
+  removePaymentScheduleDunningProfile(
+    paymentScheduleId: String!
+    siteId: String!
+  ): ResultGQLType @deprecated(reason: "Use V2 payment schedule APIs instead")
+  
+  removePaymentSchedulePaymentMethod(
+    paymentScheduleId: String!
+    siteId: String!
+  ): ResultGQLType @deprecated(reason: "Use V2 payment schedule APIs instead")
+  
+  # Scheduled payment mutations (V1)
+  createScheduledPayment(
+    paymentScheduleId: String!
+    scheduledPayment: ScheduledPaymentGQLInputType!
+    siteId: String!
+  ): ResultGQLType @deprecated(reason: "Use V2 scheduled payment APIs instead")
+  
+  deleteScheduledPayment(
+    paymentScheduleId: String!
+    scheduledPaymentId: String!
+    siteId: String!
+  ): ResultGQLType @deprecated(reason: "Use V2 scheduled payment APIs instead")
+  
+  deleteScheduledPaymentList(
+    ids: [String]!
+    paymentScheduleId: String!
+    siteId: String!
+  ): ResultGQLType @deprecated(reason: "Use V2 scheduled payment APIs instead")
+  
+  markScheduledPaymentAsPaid(
+    paymentScheduleId: String!
+    scheduledPaymentId: String!
+    siteId: String!
+  ): ResultGQLType @deprecated(reason: "Use V2 scheduled payment APIs instead")
+  
+  markScheduledPaymentListAsPaid(
+    ids: [String]!
+    paymentScheduleId: String!
+    siteId: String!
+  ): ResultGQLType @deprecated(reason: "Use V2 scheduled payment APIs instead")
+  
+  # Addon subscription mutations (V1)
+  addFreeAddonSubscriptionMutation(
+    addonSubscription: AddAddonSubscriptionGQLInputType!
+  ): ResultGQLType @deprecated(reason: "Use V2 addon subscription APIs instead")
+  
+  removeFreeAddonSubscriptionMutation(
+    addonSubscription: RemoveAddonSubscriptionGQLInputType!
+  ): ResultGQLType @deprecated(reason: "Use V2 addon subscription APIs instead")
+  
+  # Plan subscription mutations (V1)
+  customizePlanSubscriptionAddons(
+    addonsQuantity: [KeyValuePairGQLInputType]
+    customerId: String!
+    planSubscriptionId: String!
+    siteId: String!
+  ): ResultGQLType_CustomizePlanSubscriptionAddonsResult @deprecated(reason: "Use V2 subscription customization APIs instead")
+  
+  moveSubscription(
+    addonsQuantity: [KeyValuePairGQLInputType]
+    customerId: String!
+    immediateMoving: Boolean!
+    infoFields: [KeyValuePairGQLInputType]
+    planCode: String!
+    planQuantity: Long
+    planSubscriptionId: String!
+    siteId: String!
+    version: String
+  ): ResultGQLType_MovePlanSubscriptionResult @deprecated(reason: "Use V2 subscription migration APIs instead")
+  
+  pauseSubscriptionWithInterval(
+    planSubscription: PauseSubscriptionGQLInputType!
+  ): ResultGQLType @deprecated(reason: "Use V2 pauseSubscription instead")
+  
+  reactivateSubscription(
+    planSubscriptionId: String!
+    siteId: String!
+  ): ResultGQLType @deprecated(reason: "Use V2 resumeSubscription instead")
+  
+  # Plan mutations (V1)
+  copyPlan(
+    planId: String!
+    siteId: String!
+  ): ResultGQLType_Plan @deprecated(reason: "Use V2 plan duplication APIs instead")
+  
+  # Dunning profile mutations (V1)
+  createDunningProfile(
+    dunningProfile: DunningProfileGQLInputType!
+    siteId: String!
+  ): ResultGQLType_DunningProfile @deprecated(reason: "Use V2 dunning profile APIs instead")
+}
+
+# ============================================================================
+# ADDITIONAL INPUT TYPES FOR PLANS
+# ============================================================================
+
+input PlanGQLInputType {
+  accountingCode: String
+  baseCurrencyCode: String
+  billingCycle: BillingCycleInfoGQLInputType
+  billingModel: BillingModelGQLType
+  billingType: BillingTypeGQLType
+  code: String!
+  data: String
+  description: String
+  displaySettings: String
+  fixedPricing: FixedPricingGQLInputType
+  imageUrl: String
+  invoiceName: String
+  name: String!
+  perUnitPricing: PerUnitPricingGQLInputType
+  pricingModel: PricingModelGQLType
+  setupFee: Decimal
+  status: ActiveStatusGQLType
+  taxProfileId: ID
+  trialPeriod: TrialPeriodGQLInputType
+  variablePricing: VariablePricingGQLInputType
+}
+
+input TrialPeriodGQLInputType {
+  duration: Int!
+  unit: IntervalUnitGQLType!
+  requiresCreditCard: Boolean!
+}
+
+# ============================================================================
+# DEPRECATED V1 INPUT TYPES (for backward compatibility)
+# ============================================================================
+
+input PaymentMethodGQLInputType @deprecated(reason: "Use V2 payment method input types instead") {
+  type: String!
+  details: String
+  isDefault: Boolean
+}
+
+input DraftFromInvoiceGQLInputType @deprecated(reason: "Use V2 draft invoice input types instead") {
+  invoiceId: String!
+  customerId: String!
+}
+
+input DraftInvoiceGQLInputType @deprecated(reason: "Use V2 draft invoice input types instead") {
+  customerId: String!
+  items: [DraftInvoiceItemGQLInputType]!
+  dueDate: DateTime
+}
+
+input DraftInvoiceItemGQLInputType @deprecated(reason: "Use V2 draft invoice input types instead") {
+  description: String!
+  quantity: Decimal!
+  unitPrice: Decimal!
+}
+
+input InvoiceFromDraftGQLInputType @deprecated(reason: "Use V2 invoice input types instead") {
+  draftInvoiceId: String!
+}
+
+input SubscriptionEventGQLInputType @deprecated(reason: "Use V2 subscription event input types instead") {
+  name: String!
+  description: String
+  actions: [SubscriptionEventActionGQLInputType]
+}
+
+input CampaignGQLInputType @deprecated(reason: "Use V2 campaign input types instead") {
+  name: String!
+  description: String
+  startDate: DateTime!
+  endDate: DateTime
+  discountType: String!
+  discountValue: Decimal!
+}
+
+input PaymentScheduleGQLInputType @deprecated(reason: "Use V2 payment schedule input types instead") {
+  name: String!
+  description: String
+  startDate: DateTime!
+  frequency: String!
+  amount: Decimal!
+}
+
+input PaymentScheduleFromTemplateGQLInputType @deprecated(reason: "Use V2 payment schedule input types instead") {
+  templateId: String!
+  customerId: String!
+  startDate: DateTime!
+}
+
+input PaymentScheduleTemplateGQLInputType @deprecated(reason: "Use V2 payment schedule template input types instead") {
+  name: String!
+  description: String
+  frequency: String!
+  amount: Decimal!
+}
+
+input ScheduledPaymentGQLInputType @deprecated(reason: "Use V2 scheduled payment input types instead") {
+  amount: Decimal!
+  dueDate: DateTime!
+  description: String
+}
+
+input AddAddonSubscriptionGQLInputType @deprecated(reason: "Use V2 addon subscription input types instead") {
+  addonId: String!
+  planSubscriptionId: String!
+  quantity: Long!
+}
+
+input RemoveAddonSubscriptionGQLInputType @deprecated(reason: "Use V2 addon subscription input types instead") {
+  addonSubscriptionId: String!
+  planSubscriptionId: String!
+}
+
+input KeyValuePairGQLInputType @deprecated(reason: "Use V2 key-value input types instead") {
+  key: String!
+  value: String!
+}
+
+input PauseSubscriptionGQLInputType @deprecated(reason: "Use V2 pause subscription input types instead") {
+  planSubscriptionId: String!
+  pauseDate: DateTime
+  resumeDate: DateTime
+  reason: String
+}
+
+input DunningProfileGQLInputType @deprecated(reason: "Use V2 dunning profile input types instead") {
+  name: String!
+  description: String
+  steps: [DunningStepGQLInputType]!
+}
+
+input DunningStepGQLInputType @deprecated(reason: "Use V2 dunning step input types instead") {
+  dayOffset: Int!
+  action: String!
+  emailTemplate: String
+}
+
+input IntervalGQLInputType @deprecated(reason: "Use V2 interval input types instead") {
+  duration: Int!
+  unit: IntervalUnitGQLType!
+}
+
+# ============================================================================
+# DEPRECATED V1 RESULT TYPES (for backward compatibility)
+# ============================================================================
+
+type ResultGQLType_PaymentMethod @deprecated(reason: "Use V2 result types instead") {
+  success: Boolean!
+  message: String
+  data: PaymentMethodGQLType
+}
+
+type ResultGQLType_DraftInvoice @deprecated(reason: "Use V2 result types instead") {
+  success: Boolean!
+  message: String
+  data: DraftInvoiceGQLType
+}
+
+type ResultGQLType_Invoice @deprecated(reason: "Use V2 result types instead") {
+  success: Boolean!
+  message: String
+  data: InvoiceGQLType
+}
+
+type ResultGQLType_Campaign @deprecated(reason: "Use V2 result types instead") {
+  success: Boolean!
+  message: String
+  data: CampaignGQLType
+}
+
+type ResultGQLType_PaymentSchedule @deprecated(reason: "Use V2 result types instead") {
+  success: Boolean!
+  message: String
+  data: PaymentScheduleGQLType
+}
+
+type ResultGQLType_PaymentScheduleTemplate @deprecated(reason: "Use V2 result types instead") {
+  success: Boolean!
+  message: String
+  data: PaymentScheduleTemplateGQLType
+}
+
+type ResultGQLType_CustomizePlanSubscriptionAddonsResult @deprecated(reason: "Use V2 result types instead") {
+  success: Boolean!
+  message: String
+  data: CustomizePlanSubscriptionAddonsResultGQLType
+}
+
+type ResultGQLType_MovePlanSubscriptionResult @deprecated(reason: "Use V2 result types instead") {
+  success: Boolean!
+  message: String
+  data: MovePlanSubscriptionResultGQLType
+}
+
+type ResultGQLType_Plan @deprecated(reason: "Use V2 result types instead") {
+  success: Boolean!
+  message: String
+  data: PlanGQLType
+}
+
+type ResultGQLType_DunningProfile @deprecated(reason: "Use V2 result types instead") {
+  success: Boolean!
+  message: String
+  data: DunningProfileGQLType
+}
+
+type ResultGQLType_AssignPlanResult @deprecated(reason: "Use V2 result types instead") {
+  success: Boolean!
+  message: String
+  data: AddPlanResultGQLType
+}
+
+# ============================================================================
+# DEPRECATED V1 TYPES (for backward compatibility)
+# ============================================================================
+
+type DraftInvoiceGQLType @deprecated(reason: "Use V2 invoice types instead") {
+  id: String!
+  customerId: String!
+  customer: CustomerGQLType
+  items: [DraftInvoiceItemGQLType]!
+  totalAmount: Decimal!
+  createdDate: DateTime!
+  dueDate: DateTime
+}
+
+type DraftInvoiceItemGQLType @deprecated(reason: "Use V2 invoice item types instead") {
+  id: String!
+  description: String!
+  quantity: Decimal!
+  unitPrice: Decimal!
+  totalAmount: Decimal!
+}
+
+type CampaignGQLType @deprecated(reason: "Use V2 campaign types instead") {
+  id: String!
+  name: String!
+  description: String
+  startDate: DateTime!
+  endDate: DateTime
+  discountType: String!
+  discountValue: Decimal!
+  promoCode: String!
+}
+
+type PaymentScheduleGQLType @deprecated(reason: "Use V2 payment schedule types instead") {
+  id: String!
+  customerId: String!
+  name: String!
+  description: String
+  startDate: DateTime!
+  frequency: String!
+  amount: Decimal!
+  status: String!
+}
+
+type PaymentScheduleTemplateGQLType @deprecated(reason: "Use V2 payment schedule template types instead") {
+  id: String!
+  name: String!
+  description: String
+  frequency: String!
+  amount: Decimal!
+}
+
+type CustomizePlanSubscriptionAddonsResultGQLType @deprecated(reason: "Use V2 subscription result types instead") {
+  planSubscriptionId: String!
+  addedAddons: [AddOnSubscriptionGQLType]
+  removedAddons: [String]
+}
+
+type MovePlanSubscriptionResultGQLType @deprecated(reason: "Use V2 subscription result types instead") {
+  oldPlanSubscriptionId: String!
+  newPlanSubscriptionId: String!
+  effectiveDate: DateTime!
+}
+
+type DunningProfileGQLType @deprecated(reason: "Use V2 dunning profile types instead") {
+  id: String!
+  name: String!
+  description: String
+  steps: [DunningStepGQLType]!
+}
+
+type DunningStepGQLType @deprecated(reason: "Use V2 dunning step types instead") {
+  id: String!
+  dayOffset: Int!
+  action: String!
+  emailTemplate: String
+}

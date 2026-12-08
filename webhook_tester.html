@@ -1,0 +1,580 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Subbase-Shopify Webhook Tester</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+        
+        .header {
+            background: linear-gradient(135deg, #4CAF50 0%, #45a049 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+        
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+        
+        .header p {
+            font-size: 1.1em;
+            opacity: 0.9;
+        }
+        
+        .content {
+            padding: 30px;
+        }
+        
+        .test-section {
+            margin-bottom: 30px;
+            padding: 25px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            background: #f9f9f9;
+        }
+        
+        .test-section h3 {
+            color: #333;
+            margin-bottom: 15px;
+            font-size: 1.3em;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #555;
+        }
+        
+        input, select, textarea {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: border-color 0.3s;
+        }
+        
+        input:focus, select:focus, textarea:focus {
+            outline: none;
+            border-color: #4CAF50;
+        }
+        
+        textarea {
+            height: 120px;
+            resize: vertical;
+            font-family: 'Courier New', monospace;
+        }
+        
+        .btn {
+            background: linear-gradient(135deg, #4CAF50 0%, #45a049 100%);
+            color: white;
+            padding: 15px 30px;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            margin-right: 10px;
+            margin-bottom: 10px;
+        }
+        
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(76, 175, 80, 0.3);
+        }
+        
+        .btn-secondary {
+            background: linear-gradient(135deg, #2196F3 0%, #1976D2 100%);
+        }
+        
+        .btn-secondary:hover {
+            box-shadow: 0 5px 15px rgba(33, 150, 243, 0.3);
+        }
+        
+        .response-section {
+            margin-top: 30px;
+            padding: 20px;
+            background: #f5f5f5;
+            border-radius: 10px;
+            border-left: 5px solid #4CAF50;
+        }
+        
+        .response-content {
+            background: #fff;
+            padding: 15px;
+            border-radius: 5px;
+            font-family: 'Courier New', monospace;
+            white-space: pre-wrap;
+            max-height: 300px;
+            overflow-y: auto;
+            border: 1px solid #ddd;
+        }
+        
+        .status {
+            padding: 10px;
+            border-radius: 5px;
+            margin-bottom: 15px;
+            font-weight: 600;
+        }
+        
+        .status.success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+        
+        .status.error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+        
+        .status.loading {
+            background: #d1ecf1;
+            color: #0c5460;
+            border: 1px solid #bee5eb;
+        }
+        
+        .hidden {
+            display: none;
+        }
+        
+        .scenario-buttons {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+        
+        .health-check {
+            background: #e8f5e8;
+            border: 2px solid #4CAF50;
+        }
+        
+        .health-status {
+            display: inline-block;
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            margin-right: 8px;
+        }
+        
+        .health-status.online {
+            background: #4CAF50;
+        }
+        
+        .health-status.offline {
+            background: #f44336;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🔗 Webhook Tester</h1>
+            <p>Test your Subbase-Shopify integration with ease</p>
+        </div>
+        
+        <div class="content">
+            <!-- Health Check Section -->
+            <div class="test-section health-check">
+                <h3><span class="health-status" id="healthStatus"></span>Service Health Check</h3>
+                <p>Check if the webhook service is running and accessible.</p>
+                <button class="btn" onclick="checkHealth()">Check Service Health</button>
+                <div id="healthResponse" class="response-section hidden">
+                    <div id="healthStatus" class="status"></div>
+                    <div id="healthContent" class="response-content"></div>
+                </div>
+            </div>
+            
+            <!-- Webhook Test Section -->
+            <div class="test-section">
+                <h3>🧪 Test Webhook Events</h3>
+                
+                <div class="scenario-buttons">
+                    <button class="btn btn-secondary" onclick="loadScenario('subscription_created')">Subscription Created</button>
+                    <button class="btn btn-secondary" onclick="loadScenario('payment_success')">Payment Success</button>
+                    <button class="btn btn-secondary" onclick="loadScenario('subscription_cancelled')">Subscription Cancelled</button>
+                    <button class="btn btn-secondary" onclick="loadScenario('payment_failed')">Payment Failed</button>
+                    <button class="btn btn-secondary" onclick="loadScenario('custom')">Custom Event</button>
+                </div>
+                
+                <form id="webhookForm">
+                    <div class="form-group">
+                        <label for="webhookUrl">Webhook URL:</label>
+                        <input type="url" id="webhookUrl" value="http://localhost:5000/webhook" placeholder="http://localhost:5000/webhook">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="eventType">Event Type:</label>
+                        <select id="eventType">
+                            <option value="subscription.created">Subscription Created</option>
+                            <option value="subscription.updated">Subscription Updated</option>
+                            <option value="subscription.cancelled">Subscription Cancelled</option>
+                            <option value="payment.succeeded">Payment Succeeded</option>
+                            <option value="payment.failed">Payment Failed</option>
+                            <option value="invoice.created">Invoice Created</option>
+                            <option value="customer.created">Customer Created</option>
+                            <option value="customer.updated">Customer Updated</option>
+                            <option value="custom">Custom Event</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="webhookSecret">Webhook Secret (optional):</label>
+                        <input type="password" id="webhookSecret" placeholder="Enter your webhook secret">
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="payloadData">Payload Data (JSON):</label>
+                        <textarea id="payloadData" placeholder="Enter JSON payload data..."></textarea>
+                    </div>
+                    
+                    <button type="submit" class="btn">🚀 Send Webhook</button>
+                    <button type="button" class="btn btn-secondary" onclick="clearForm()">🗑️ Clear Form</button>
+                </form>
+                
+                <div id="webhookResponse" class="response-section hidden">
+                    <h4>Response:</h4>
+                    <div id="responseStatus" class="status"></div>
+                    <div id="responseContent" class="response-content"></div>
+                </div>
+            </div>
+            
+            <!-- Instructions Section -->
+            <div class="test-section">
+                <h3>📋 How to Use</h3>
+                <ol style="line-height: 1.8; color: #555;">
+                    <li><strong>Check Service Health:</strong> First, verify that your webhook service is running</li>
+                    <li><strong>Choose a Scenario:</strong> Click on one of the pre-built test scenarios or create a custom one</li>
+                    <li><strong>Configure Settings:</strong> Set your webhook URL and secret (if required)</li>
+                    <li><strong>Send Test:</strong> Click "Send Webhook" to test the integration</li>
+                    <li><strong>Review Results:</strong> Check the response to see if the webhook was processed successfully</li>
+                </ol>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        // Test scenarios with pre-filled data
+        const scenarios = {
+            subscription_created: {
+                eventType: 'subscription.created',
+                payload: {
+                    event: 'subscription.created',
+                    data: {
+                        subscription_id: 'sub_123456789',
+                        customer: {
+                            id: 'cust_987654321',
+                            email: 'customer@example.com',
+                            name: 'John Doe',
+                            phone: '+1234567890'
+                        },
+                        plan: {
+                            id: 'plan_premium',
+                            name: 'Premium Plan',
+                            price: 29.99,
+                            currency: 'USD',
+                            interval: 'monthly'
+                        },
+                        status: 'active',
+                        created_at: new Date().toISOString()
+                    }
+                }
+            },
+            payment_success: {
+                eventType: 'payment.success',
+                payload: {
+                    event: 'payment.success',
+                    data: {
+                        payment_id: 'pay_123456789',
+                        subscription_id: 'sub_123456789',
+                        amount: 29.99,
+                        currency: 'USD',
+                        customer: {
+                            id: 'cust_987654321',
+                            email: 'customer@example.com',
+                            name: 'John Doe'
+                        },
+                        status: 'completed',
+                        processed_at: new Date().toISOString()
+                    }
+                }
+            },
+            subscription_cancelled: {
+                eventType: 'subscription.cancelled',
+                payload: {
+                    event: 'subscription.cancelled',
+                    data: {
+                        subscription_id: 'sub_123456789',
+                        customer: {
+                            id: 'cust_987654321',
+                            email: 'customer@example.com',
+                            name: 'John Doe'
+                        },
+                        reason: 'customer_request',
+                        cancelled_at: new Date().toISOString()
+                    }
+                }
+            },
+            payment_failed: {
+                eventType: 'payment.failed',
+                payload: {
+                    event: 'payment.failed',
+                    data: {
+                        payment_id: 'pay_failed_123',
+                        subscription_id: 'sub_123456789',
+                        amount: 29.99,
+                        currency: 'USD',
+                        customer: {
+                            id: 'cust_987654321',
+                            email: 'customer@example.com',
+                            name: 'John Doe'
+                        },
+                        error_code: 'insufficient_funds',
+                        error_message: 'Insufficient funds in account',
+                        failed_at: new Date().toISOString()
+                    }
+                }
+            },
+            subscription_updated: {
+                eventType: 'subscription.updated',
+                payload: {
+                    event: 'subscription.updated',
+                    data: {
+                        subscription_id: 'sub_123456789',
+                        customer: {
+                            id: 'cust_987654321',
+                            email: 'customer@example.com',
+                            name: 'John Doe'
+                        },
+                        plan: {
+                            id: 'plan_premium_plus',
+                            name: 'Premium Plus Plan',
+                            price: 49.99,
+                            currency: 'USD',
+                            interval: 'monthly'
+                        },
+                        next_billing_date: new Date(Date.now() + 30*24*60*60*1000).toISOString(),
+                        updated_at: new Date().toISOString()
+                    }
+                }
+            },
+            payment_succeeded: {
+                eventType: 'payment.succeeded',
+                payload: {
+                    event: 'payment.succeeded',
+                    data: {
+                        payment_id: 'pay_success_123',
+                        subscription_id: 'sub_123456789',
+                        amount: 29.99,
+                        currency: 'USD',
+                        customer: {
+                            id: 'cust_987654321',
+                            email: 'customer@example.com',
+                            name: 'John Doe'
+                        },
+                        status: 'completed',
+                        processed_at: new Date().toISOString()
+                    }
+                }
+            },
+            invoice_created: {
+                eventType: 'invoice.created',
+                payload: {
+                    event: 'invoice.created',
+                    data: {
+                        invoice_id: 'inv_123456789',
+                        subscription_id: 'sub_123456789',
+                        amount: 29.99,
+                        currency: 'USD',
+                        customer: {
+                            id: 'cust_987654321',
+                            email: 'customer@example.com',
+                            name: 'John Doe'
+                        },
+                        due_date: new Date(Date.now() + 7*24*60*60*1000).toISOString(),
+                        created_at: new Date().toISOString()
+                    }
+                }
+            },
+            customer_created: {
+                eventType: 'customer.created',
+                payload: {
+                    event: 'customer.created',
+                    data: {
+                        customer_id: 'cust_new_123',
+                        email: 'newcustomer@example.com',
+                        name: 'Jane Smith',
+                        phone: '+1987654321',
+                        created_at: new Date().toISOString()
+                    }
+                }
+            },
+            customer_updated: {
+                eventType: 'customer.updated',
+                payload: {
+                    event: 'customer.updated',
+                    data: {
+                        customer_id: 'cust_987654321',
+                        email: 'updated.customer@example.com',
+                        name: 'John Updated Doe',
+                        phone: '+1555123456',
+                        updated_at: new Date().toISOString()
+                    }
+                }
+            },
+            custom: {
+                eventType: 'custom',
+                payload: {
+                    event: 'custom.event',
+                    data: {
+                        // Add your custom data here
+                    }
+                }
+            }
+        };
+        
+        // Load a test scenario
+        function loadScenario(scenarioName) {
+            const scenario = scenarios[scenarioName];
+            if (scenario) {
+                document.getElementById('eventType').value = scenario.eventType;
+                document.getElementById('payloadData').value = JSON.stringify(scenario.payload, null, 2);
+            }
+        }
+        
+        // Check service health
+        async function checkHealth() {
+            const healthResponse = document.getElementById('healthResponse');
+            const healthStatus = document.getElementById('healthStatus');
+            const healthContent = document.getElementById('healthContent');
+            const healthIndicator = document.querySelector('.health-status');
+            
+            healthResponse.classList.remove('hidden');
+            healthStatus.className = 'status loading';
+            healthStatus.textContent = 'Checking service health...';
+            healthContent.textContent = '';
+            
+            try {
+                const response = await fetch(document.getElementById('webhookUrl').value.replace('/webhook', '/health'));
+                const data = await response.text();
+                
+                if (response.ok) {
+                    healthStatus.className = 'status success';
+                    healthStatus.textContent = '✅ Service is healthy and running';
+                    healthIndicator.className = 'health-status online';
+                } else {
+                    healthStatus.className = 'status error';
+                    healthStatus.textContent = '❌ Service health check failed';
+                    healthIndicator.className = 'health-status offline';
+                }
+                
+                healthContent.textContent = `Status: ${response.status}\nResponse: ${data}`;
+            } catch (error) {
+                healthStatus.className = 'status error';
+                healthStatus.textContent = '❌ Cannot connect to service';
+                healthContent.textContent = `Error: ${error.message}`;
+                healthIndicator.className = 'health-status offline';
+            }
+        }
+        
+        // Handle form submission
+        document.getElementById('webhookForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            const webhookResponse = document.getElementById('webhookResponse');
+            const responseStatus = document.getElementById('responseStatus');
+            const responseContent = document.getElementById('responseContent');
+            
+            const url = document.getElementById('webhookUrl').value;
+            const secret = document.getElementById('webhookSecret').value;
+            const payloadText = document.getElementById('payloadData').value;
+            
+            webhookResponse.classList.remove('hidden');
+            responseStatus.className = 'status loading';
+            responseStatus.textContent = 'Sending webhook...';
+            responseContent.textContent = '';
+            
+            try {
+                const payload = JSON.parse(payloadText);
+                
+                const headers = {
+                    'Content-Type': 'application/json'
+                };
+                
+                // Add signature if secret is provided
+                if (secret) {
+                    // Simple signature for testing (in real implementation, use proper HMAC)
+                    headers['X-Subbase-Signature'] = 'sha256=' + btoa(secret + JSON.stringify(payload));
+                }
+                
+                const response = await fetch(url, {
+                    method: 'POST',
+                    headers: headers,
+                    body: JSON.stringify(payload)
+                });
+                
+                const responseData = await response.text();
+                
+                if (response.ok) {
+                    responseStatus.className = 'status success';
+                    responseStatus.textContent = '✅ Webhook sent successfully!';
+                } else {
+                    responseStatus.className = 'status error';
+                    responseStatus.textContent = '❌ Webhook failed';
+                }
+                
+                responseContent.textContent = `Status: ${response.status} ${response.statusText}\n\nHeaders:\n${JSON.stringify(Object.fromEntries(response.headers), null, 2)}\n\nResponse:\n${responseData}`;
+                
+            } catch (error) {
+                responseStatus.className = 'status error';
+                responseStatus.textContent = '❌ Error sending webhook';
+                responseContent.textContent = `Error: ${error.message}`;
+            }
+        });
+        
+        // Clear form
+        function clearForm() {
+            document.getElementById('payloadData').value = '';
+            document.getElementById('webhookSecret').value = '';
+            document.getElementById('webhookResponse').classList.add('hidden');
+        }
+        
+        // Load default scenario on page load
+        window.addEventListener('load', function() {
+            loadScenario('subscription_created');
+            checkHealth();
+        });
+    </script>
+</body>
+</html>
