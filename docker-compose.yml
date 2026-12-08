@@ -1,0 +1,272 @@
+# =============================================================================
+# Docker Compose Configuration for Subsbase Webhook Service
+# =============================================================================
+
+version: '3.8'
+
+services:
+  # ---------------------------------------------------------------------------
+  # Main Webhook Service (Production)
+  # ---------------------------------------------------------------------------
+  webhook-service:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: runtime
+      args:
+        - PYTHON_VERSION=3.11
+        - APP_ENV=production
+    
+    container_name: subsbase-webhook-service
+    
+    # Port mapping
+    ports:
+      - "5001:5001"
+    
+    # Environment variables
+    environment:
+      - SUPABASE_URL=${SUPABASE_URL}
+      - SUPABASE_SERVICE_ROLE_KEY=${SUPABASE_SERVICE_ROLE_KEY}
+      - SHOPIFY_API_KEY=${SHOPIFY_API_KEY}
+      - SHOPIFY_API_SECRET=${SHOPIFY_API_SECRET}
+      - SHOPIFY_ACCESS_TOKEN=${SHOPIFY_ACCESS_TOKEN}
+      - SHOPIFY_SHOP_DOMAIN=${SHOPIFY_SHOP_DOMAIN}
+      - SUBSBASE_WEBHOOK_SECRET=${SUBSBASE_WEBHOOK_SECRET}
+      - SUBSBASE_API_KEY=${SUBSBASE_API_KEY}
+      - JWT_SECRET_KEY=${JWT_SECRET_KEY}
+      - FLASK_ENV=production
+      - PYTHONUNBUFFERED=1
+      - APP_ENV=production
+      - PORT=5001
+    
+    # Mount environment file and logs
+    env_file:
+      - .env
+    
+    volumes:
+      - ./logs:/app/logs
+      - webhook-logs:/app/logs
+    
+    # Health check configuration
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:5001/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 40s
+    
+    # Restart policy
+    restart: unless-stopped
+    
+    # Resource limits for production
+    deploy:
+      resources:
+        limits:
+          cpus: '1.0'
+          memory: 512M
+        reservations:
+          cpus: '0.5'
+          memory: 256M
+    
+    # Logging configuration
+    logging:
+      driver: "json-file"
+      options:
+        max-size: "10m"
+        max-file: "3"
+    
+    # Security options
+    security_opt:
+      - no-new-privileges:true
+    
+    # Dependencies
+    depends_on:
+      redis:
+        condition: service_healthy
+    
+    # Networks
+    networks:
+      - webhook-network
+
+  # ---------------------------------------------------------------------------
+  # Development Service (for local development)
+  # ---------------------------------------------------------------------------
+  webhook-service-dev:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      target: runtime
+      args:
+        - PYTHON_VERSION=3.11
+        - APP_ENV=development
+    
+    container_name: subsbase-webhook-service-dev
+    
+    # Port mapping for development
+    ports:
+      - "5002:5001"  # Different port to avoid conflicts
+    
+    # Environment variables for development
+    environment:
+      - SUPABASE_URL=${SUPABASE_URL}
+      - SUPABASE_SERVICE_ROLE_KEY=${SUPABASE_SERVICE_ROLE_KEY}
+      - SHOPIFY_API_KEY=${SHOPIFY_API_KEY}
+      - SHOPIFY_API_SECRET=${SHOPIFY_API_SECRET}
+      - SHOPIFY_ACCESS_TOKEN=${SHOPIFY_ACCESS_TOKEN}
+      - SHOPIFY_SHOP_DOMAIN=${SHOPIFY_SHOP_DOMAIN}
+      - SUBSBASE_WEBHOOK_SECRET=${SUBSBASE_WEBHOOK_SECRET}
+      - SUBSBASE_API_KEY=${SUBSBASE_API_KEY}
+      - JWT_SECRET_KEY=${JWT_SECRET_KEY}
+      - FLASK_ENV=development
+      - FLASK_DEBUG=1
+      - PYTHONUNBUFFERED=1
+      - APP_ENV=development
+      - PORT=5001
+    
+    # Mount source code for live reloading
+    volumes:
+      - .:/app
+      - /app/__pycache__  # Exclude pycache from volume mount
+      - ./logs:/app/logs
+    
+    # Override command for development
+    command: ["python", "-u", "subsbase_webhook_service.py", "--debug"]
+    
+    # Environment file
+    env_file:
+      - .env
+    
+    # Restart policy for development
+    restart: "no"
+    
+    # Networks
+    networks:
+      - webhook-network
+    
+    profiles:
+      - development
+
+  # ---------------------------------------------------------------------------
+  # Redis Cache (Enhanced with security and persistence)
+  # ---------------------------------------------------------------------------
+  redis:
+    image: redis:7-alpine
+    container_name: subsbase-redis
+    
+    # Port mapping
+    ports:
+      - "6379:6379"
+    
+    # Redis configuration with security
+    command: redis-server --appendonly yes --requirepass ${REDIS_PASSWORD:?Set REDIS_PASSWORD in .env}
+    
+    # Persistent storage
+    volumes:
+      - redis_data:/data
+    
+    # Health check
+    healthcheck:
+      test: ["CMD", "redis-cli", "--no-auth-warning", "-a", "${REDIS_PASSWORD:?Set REDIS_PASSWORD in .env}", "ping"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 10s
+    
+    # Restart policy
+    restart: unless-stopped
+    
+    # Resource limits
+    deploy:
+      resources:
+        limits:
+          cpus: '0.5'
+          memory: 256M
+        reservations:
+          cpus: '0.1'
+          memory: 64M
+    
+    # Security options
+    security_opt:
+      - no-new-privileges:true
+    
+    # Networks
+    networks:
+      - webhook-network
+
+  # ---------------------------------------------------------------------------
+  # PostgreSQL Database (Optional - for local development and testing)
+  # ---------------------------------------------------------------------------
+  postgres:
+    image: postgres:15-alpine
+    container_name: subsbase-postgres
+    
+    # Environment variables
+    environment:
+      - POSTGRES_DB=${POSTGRES_DB:-subsbase}
+      - POSTGRES_USER=${POSTGRES_USER:-subsbase}
+      - POSTGRES_PASSWORD=${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+      - POSTGRES_INITDB_ARGS=--auth-host=scram-sha-256
+    
+    # Port mapping
+    ports:
+      - "5432:5432"
+    
+    # Persistent storage
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    
+    # Health check
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-subsbase} -d ${POSTGRES_DB:-subsbase}"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 30s
+    
+    # Restart policy
+    restart: unless-stopped
+    
+    # Resource limits
+    deploy:
+      resources:
+        limits:
+          cpus: '1.0'
+          memory: 512M
+        reservations:
+          cpus: '0.2'
+          memory: 128M
+    
+    # Security options
+    security_opt:
+      - no-new-privileges:true
+    
+    # Networks
+    networks:
+      - webhook-network
+    
+    profiles:
+      - database
+
+# =============================================================================
+# Networks Configuration
+# =============================================================================
+networks:
+  webhook-network:
+    driver: bridge
+    name: subsbase-network
+
+# =============================================================================
+# Volumes Configuration
+# =============================================================================
+volumes:
+  redis_data:
+    driver: local
+    name: subsbase-redis-data
+  
+  postgres_data:
+    driver: local
+    name: subsbase-postgres-data
+  
+  webhook-logs:
+    driver: local
+    name: subsbase-webhook-logs

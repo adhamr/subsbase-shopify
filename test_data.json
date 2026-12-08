@@ -1,0 +1,451 @@
+{
+  "shopify_credentials": {
+    "api_key": "YOUR_SHOPIFY_API_KEY",
+    "api_secret": "YOUR_SHOPIFY_API_SECRET",
+    "access_token": "shpat_YOUR_SHOPIFY_ACCESS_TOKEN",
+    "shop_domain": "your-store.myshopify.com",
+    "webhook_endpoint": "https://your-domain.com/webhook"
+  },
+  "subabase_credentials": {
+    "webhook_secret": "YOUR_SUBABASE_WEBHOOK_SECRET",
+    "api_url": "https://api.subabase.com",
+    "project_id": "your_project_id"
+  },
+  "test_products": [
+    {
+      "id": "prod_premium_monthly",
+      "title": "Premium Subscription - Monthly",
+      "sku": "PREM-MONTH-001",
+      "price": "29.99",
+      "currency": "USD",
+      "weight": 0,
+      "requires_shipping": false,
+      "taxable": true,
+      "inventory_management": null,
+      "inventory_policy": "continue",
+      "fulfillment_service": "manual",
+      "variants": [
+        {
+          "id": "var_prem_month_001",
+          "title": "Default Title",
+          "price": "29.99",
+          "sku": "PREM-MONTH-001",
+          "inventory_quantity": 999,
+          "weight": 0,
+          "weight_unit": "kg"
+        }
+      ],
+      "tags": ["subscription", "premium", "monthly"],
+      "vendor": "Your Company",
+      "product_type": "Subscription"
+    },
+    {
+      "id": "prod_premium_yearly",
+      "title": "Premium Subscription - Yearly",
+      "sku": "PREM-YEAR-001",
+      "price": "299.99",
+      "currency": "USD",
+      "weight": 0,
+      "requires_shipping": false,
+      "taxable": true,
+      "inventory_management": null,
+      "inventory_policy": "continue",
+      "fulfillment_service": "manual",
+      "variants": [
+        {
+          "id": "var_prem_year_001",
+          "title": "Default Title",
+          "price": "299.99",
+          "sku": "PREM-YEAR-001",
+          "inventory_quantity": 999,
+          "weight": 0,
+          "weight_unit": "kg"
+        }
+      ],
+      "tags": ["subscription", "premium", "yearly", "discount"],
+      "vendor": "Your Company",
+      "product_type": "Subscription"
+    },
+    {
+      "id": "prod_basic_monthly",
+      "title": "Basic Subscription - Monthly",
+      "sku": "BASIC-MONTH-001",
+      "price": "9.99",
+      "currency": "USD",
+      "weight": 0,
+      "requires_shipping": false,
+      "taxable": true,
+      "inventory_management": null,
+      "inventory_policy": "continue",
+      "fulfillment_service": "manual",
+      "variants": [
+        {
+          "id": "var_basic_month_001",
+          "title": "Default Title",
+          "price": "9.99",
+          "sku": "BASIC-MONTH-001",
+          "inventory_quantity": 999,
+          "weight": 0,
+          "weight_unit": "kg"
+        }
+      ],
+      "tags": ["subscription", "basic", "monthly"],
+      "vendor": "Your Company",
+      "product_type": "Subscription"
+    }
+  ],
+  "test_customers": [
+    {
+      "id": "cust_001",
+      "email": "john.doe@example.com",
+      "first_name": "John",
+      "last_name": "Doe",
+      "phone": "+1-555-123-4567",
+      "accepts_marketing": true,
+      "verified_email": true,
+      "addresses": [
+        {
+          "first_name": "John",
+          "last_name": "Doe",
+          "company": "Tech Solutions Inc.",
+          "address1": "123 Main Street",
+          "address2": "Apt 4B",
+          "city": "New York",
+          "province": "NY",
+          "country": "United States",
+          "zip": "10001",
+          "phone": "+1-555-123-4567",
+          "country_code": "US",
+          "province_code": "NY"
+        }
+      ],
+      "tags": ["premium_customer", "early_adopter"]
+    },
+    {
+      "id": "cust_002",
+      "email": "sarah.smith@company.com",
+      "first_name": "Sarah",
+      "last_name": "Smith",
+      "phone": "+1-555-987-6543",
+      "accepts_marketing": false,
+      "verified_email": true,
+      "addresses": [
+        {
+          "first_name": "Sarah",
+          "last_name": "Smith",
+          "company": "Marketing Pro LLC",
+          "address1": "456 Business Ave",
+          "address2": "Suite 200",
+          "city": "Los Angeles",
+          "province": "CA",
+          "country": "United States",
+          "zip": "90210",
+          "phone": "+1-555-987-6543",
+          "country_code": "US",
+          "province_code": "CA"
+        }
+      ],
+      "tags": ["business_customer"]
+    },
+    {
+      "id": "cust_003",
+      "email": "mike.johnson@gmail.com",
+      "first_name": "Mike",
+      "last_name": "Johnson",
+      "phone": "+44-20-7946-0958",
+      "accepts_marketing": true,
+      "verified_email": true,
+      "addresses": [
+        {
+          "first_name": "Mike",
+          "last_name": "Johnson",
+          "company": "",
+          "address1": "789 London Road",
+          "address2": "",
+          "city": "London",
+          "province": "England",
+          "country": "United Kingdom",
+          "zip": "SW1A 1AA",
+          "phone": "+44-20-7946-0958",
+          "country_code": "GB",
+          "province_code": "ENG"
+        }
+      ],
+      "tags": ["international_customer"]
+    }
+  ],
+  "test_scenarios": {
+    "subscription_created": {
+      "event": "subscription.created",
+      "description": "New customer subscribes to premium monthly plan",
+      "webhook_payload": {
+        "event": "subscription.created",
+        "data": {
+          "subscription_id": "sub_12345678901234567890",
+          "customer": {
+            "id": "cust_001",
+            "email": "john.doe@example.com",
+            "name": "John Doe",
+            "first_name": "John",
+            "last_name": "Doe",
+            "phone": "+1-555-123-4567"
+          },
+          "plan": {
+            "id": "prod_premium_monthly",
+            "name": "Premium Subscription - Monthly",
+            "sku": "PREM-MONTH-001",
+            "price": 29.99,
+            "currency": "USD",
+            "interval": "monthly",
+            "interval_count": 1
+          },
+          "billing_address": {
+            "first_name": "John",
+            "last_name": "Doe",
+            "company": "Tech Solutions Inc.",
+            "address1": "123 Main Street",
+            "address2": "Apt 4B",
+            "city": "New York",
+            "province": "NY",
+            "country": "United States",
+            "zip": "10001",
+            "phone": "+1-555-123-4567"
+          },
+          "shipping_address": {
+            "first_name": "John",
+            "last_name": "Doe",
+            "company": "Tech Solutions Inc.",
+            "address1": "123 Main Street",
+            "address2": "Apt 4B",
+            "city": "New York",
+            "province": "NY",
+            "country": "United States",
+            "zip": "10001",
+            "phone": "+1-555-123-4567"
+          },
+          "status": "active",
+          "trial_end": null,
+          "current_period_start": "2024-01-15T10:30:00Z",
+          "current_period_end": "2024-02-15T10:30:00Z",
+          "created_at": "2024-01-15T10:30:00Z",
+          "metadata": {
+            "source": "website",
+            "campaign": "winter_promotion",
+            "referrer": "google_ads"
+          }
+        }
+      },
+      "expected_shopify_order": {
+        "email": "john.doe@example.com",
+        "financial_status": "paid",
+        "fulfillment_status": null,
+        "send_receipt": true,
+        "send_fulfillment_receipt": false,
+        "note": "Subscription order created from Subabase webhook",
+        "tags": "subscription,subabase,premium",
+        "line_items": [
+          {
+            "variant_id": "var_prem_month_001",
+            "quantity": 1,
+            "price": "29.99",
+            "title": "Premium Subscription - Monthly",
+            "sku": "PREM-MONTH-001"
+          }
+        ],
+        "customer": {
+          "email": "john.doe@example.com",
+          "first_name": "John",
+          "last_name": "Doe",
+          "phone": "+1-555-123-4567"
+        },
+        "billing_address": {
+          "first_name": "John",
+          "last_name": "Doe",
+          "company": "Tech Solutions Inc.",
+          "address1": "123 Main Street",
+          "address2": "Apt 4B",
+          "city": "New York",
+          "province": "NY",
+          "country": "United States",
+          "zip": "10001",
+          "phone": "+1-555-123-4567"
+        },
+        "shipping_address": {
+          "first_name": "John",
+          "last_name": "Doe",
+          "company": "Tech Solutions Inc.",
+          "address1": "123 Main Street",
+          "address2": "Apt 4B",
+          "city": "New York",
+          "province": "NY",
+          "country": "United States",
+          "zip": "10001",
+          "phone": "+1-555-123-4567"
+        }
+      }
+    },
+    "payment_success": {
+      "event": "payment.success",
+      "description": "Successful recurring payment for existing subscription",
+      "webhook_payload": {
+        "event": "payment.success",
+        "data": {
+          "payment_id": "pay_98765432109876543210",
+          "subscription_id": "sub_12345678901234567890",
+          "customer": {
+            "id": "cust_001",
+            "email": "john.doe@example.com",
+            "name": "John Doe",
+            "first_name": "John",
+            "last_name": "Doe",
+            "phone": "+1-555-123-4567"
+          },
+          "amount": 29.99,
+          "currency": "USD",
+          "payment_method": {
+            "type": "card",
+            "last4": "4242",
+            "brand": "visa",
+            "exp_month": 12,
+            "exp_year": 2025
+          },
+          "plan": {
+            "id": "prod_premium_monthly",
+            "name": "Premium Subscription - Monthly",
+            "sku": "PREM-MONTH-001",
+            "price": 29.99,
+            "currency": "USD"
+          },
+          "billing_period": {
+            "start": "2024-02-15T10:30:00Z",
+            "end": "2024-03-15T10:30:00Z"
+          },
+          "status": "completed",
+          "processed_at": "2024-02-15T10:30:15Z",
+          "metadata": {
+            "invoice_id": "inv_567890123456",
+            "payment_processor": "stripe"
+          }
+        }
+      }
+    },
+    "subscription_cancelled": {
+      "event": "subscription.cancelled",
+      "description": "Customer cancels their subscription",
+      "webhook_payload": {
+        "event": "subscription.cancelled",
+        "data": {
+          "subscription_id": "sub_12345678901234567890",
+          "customer": {
+            "id": "cust_001",
+            "email": "john.doe@example.com",
+            "name": "John Doe",
+            "first_name": "John",
+            "last_name": "Doe",
+            "phone": "+1-555-123-4567"
+          },
+          "plan": {
+            "id": "prod_premium_monthly",
+            "name": "Premium Subscription - Monthly",
+            "sku": "PREM-MONTH-001"
+          },
+          "cancellation": {
+            "reason": "customer_request",
+            "effective_date": "2024-03-15T10:30:00Z",
+            "cancelled_at": "2024-02-20T14:22:33Z",
+            "refund_amount": 0,
+            "prorate": false
+          },
+          "status": "cancelled",
+          "metadata": {
+            "cancellation_survey": "too_expensive",
+            "feedback": "Great service but need to reduce costs"
+          }
+        }
+      }
+    },
+    "payment_failed": {
+      "event": "payment.failed",
+      "description": "Payment fails for subscription renewal",
+      "webhook_payload": {
+        "event": "payment.failed",
+        "data": {
+          "payment_id": "pay_failed_123456789",
+          "subscription_id": "sub_12345678901234567890",
+          "customer": {
+            "id": "cust_002",
+            "email": "sarah.smith@company.com",
+            "name": "Sarah Smith",
+            "first_name": "Sarah",
+            "last_name": "Smith",
+            "phone": "+1-555-987-6543"
+          },
+          "amount": 29.99,
+          "currency": "USD",
+          "payment_method": {
+            "type": "card",
+            "last4": "0002",
+            "brand": "visa",
+            "exp_month": 8,
+            "exp_year": 2024
+          },
+          "plan": {
+            "id": "prod_premium_monthly",
+            "name": "Premium Subscription - Monthly",
+            "sku": "PREM-MONTH-001"
+          },
+          "error": {
+            "code": "card_declined",
+            "message": "Your card was declined.",
+            "decline_code": "insufficient_funds",
+            "type": "card_error"
+          },
+          "retry_count": 1,
+          "next_retry_at": "2024-02-18T10:30:00Z",
+          "failed_at": "2024-02-15T10:30:45Z",
+          "metadata": {
+            "dunning_campaign": "standard",
+            "notification_sent": true
+          }
+        }
+      }
+    }
+  },
+  "configuration_settings": {
+    "webhook_settings": {
+      "timeout_seconds": 30,
+      "retry_attempts": 3,
+      "retry_delay_seconds": 5,
+      "signature_verification": true,
+      "allowed_events": [
+        "subscription.created",
+        "subscription.updated",
+        "subscription.cancelled",
+        "payment.success",
+        "payment.failed",
+        "customer.created",
+        "customer.updated"
+      ]
+    },
+    "shopify_settings": {
+      "api_version": "2023-10",
+      "rate_limit_delay": 0.5,
+      "max_retries": 3,
+      "default_fulfillment_service": "manual",
+      "default_inventory_policy": "continue",
+      "send_receipt": true,
+      "send_fulfillment_receipt": false,
+      "financial_status": "paid",
+      "order_tags": ["subscription", "subabase"],
+      "note_template": "Subscription order created from Subabase webhook - Subscription ID: {subscription_id}"
+    },
+    "logging_settings": {
+      "log_level": "INFO",
+      "log_file": "webhook_service.log",
+      "max_log_size_mb": 100,
+      "backup_count": 5,
+      "log_webhook_payloads": true,
+      "log_shopify_responses": true
+    }
+  }
+}

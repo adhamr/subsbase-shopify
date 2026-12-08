@@ -1,0 +1,46 @@
+{
+  "backup_directory": "backups",
+  "retention_days": 30,
+  "compression": true,
+  "include_logs": true,
+  "include_database": true,
+  "include_config": true,
+  "exclude_patterns": [
+    "*.pyc",
+    "__pycache__",
+    ".git",
+    "node_modules",
+    "*.tmp",
+    "*.log.old",
+    "backups/*",
+    ".env"
+  ],
+  "remote_backup": {
+    "enabled": false,
+    "type": "s3",
+    "bucket": "your-backup-bucket",
+    "region": "us-east-1",
+    "access_key_id": "your-access-key",
+    "secret_access_key": "your-secret-key"
+  },
+  "notification": {
+    "enabled": false,
+    "email": "admin@yourcompany.com",
+    "smtp_server": "smtp.gmail.com",
+    "smtp_port": 587,
+    "smtp_username": "your-email@gmail.com",
+    "smtp_password": "your-app-password",
+    "slack_webhook": "https://hooks.slack.com/services/YOUR/SLACK/WEBHOOK"
+  },
+  "schedule": {
+    "enabled": false,
+    "frequency": "daily",
+    "time": "02:00",
+    "timezone": "UTC"
+  },
+  "verification": {
+    "enabled": true,
+    "test_restore": false,
+    "checksum_validation": true
+  }
+}

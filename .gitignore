@@ -1,19 +1,10 @@
 # Secrets and local config
 .env
 .env.*
+!.env.example
 *.pem
 *.key
 credentials.json
-
-# Files that hold live keys or tokens; kept local until the values
-# are replaced with placeholders.
-.env.example
-\# test_supabase_connection.py
-backup_config.json
-docker-compose.yml
-monitor_config.json
-test_data.json
-test_shopify_credentials.py
 
 # Logs
 *.log

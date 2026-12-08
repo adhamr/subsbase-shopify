@@ -1,0 +1,27 @@
+{
+  "alerts": {
+    "email_enabled": false,
+    "email_smtp_server": "smtp.gmail.com",
+    "email_smtp_port": 587,
+    "email_username": "your_email@gmail.com",
+    "email_password": "your_app_password",
+    "email_recipients": [
+      "admin@yourcompany.com",
+      "devops@yourcompany.com"
+    ],
+    "slack_webhook_url": "https://hooks.slack.com/services/YOUR/SLACK/WEBHOOK"
+  },
+  "thresholds": {
+    "cpu_usage": 80,
+    "memory_usage": 85,
+    "disk_usage": 90,
+    "response_time": 5000,
+    "error_rate": 10
+  },
+  "monitoring_interval": 60,
+  "service_url": "http://localhost:5000",
+  "log_file": "webhook_service.log",
+  "database_path": "metrics.db",
+  "cleanup_days": 30,
+  "alert_cooldown": 300
+}
